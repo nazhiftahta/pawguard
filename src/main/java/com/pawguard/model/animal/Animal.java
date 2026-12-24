@@ -59,6 +59,7 @@ public abstract class Animal {
     }
 
     public LocalDate getArrivalDate() { return arrivalDate; }
+    public void setArrivalDate(LocalDate arrivalDate) { this.arrivalDate = java.util.Objects.requireNonNull(arrivalDate); }
 
     public AnimalStatus getStatus() { return status; }
     public void setStatus(AnimalStatus status) { this.status = status; }

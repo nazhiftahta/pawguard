@@ -13,6 +13,12 @@ public final class RoleHomeServlet extends HttpServlet {
         AuthenticatedUser user = SessionManager.getCurrentUser(request);
         request.setAttribute("currentUser", user);
         request.setAttribute("canManageUsers", user.getRole() == com.pawguard.enums.Role.ADMIN);
+        request.setAttribute("workspaceLink", switch(user.getRole()) {
+            case ADMIN -> "/admin/operations";
+            case VET -> "/vet/records";
+            case VOLUNTEER -> "/volunteer/tasks";
+            case ADOPTER -> "/adoptions/applications";
+        });
         request.setAttribute("roleTitle", switch (user.getRole()) {
             case ADMIN -> "Dashboard pengelola";
             case VET -> "Dashboard kesehatan";

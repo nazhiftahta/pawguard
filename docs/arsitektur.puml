@@ -1,0 +1,47 @@
+@startuml
+title PawGuard - hubungan kelas utama
+abstract class Person
+class Admin
+class Veterinarian
+class Volunteer
+class Adopter
+class LifestyleProfile
+abstract class Animal
+class Dog
+class Cat
+class Rabbit
+class Bird
+interface Adoptable
+interface Vaccinable
+interface "Repository<T>" as Repository
+class Shelter
+class MedicalRecord
+class CareTask
+class AdoptionApplication
+Person <|-- Admin
+Person <|-- Veterinarian
+Person <|-- Volunteer
+Person <|-- Adopter
+Animal <|-- Dog
+Animal <|-- Cat
+Animal <|-- Rabbit
+Animal <|-- Bird
+Adoptable <|.. Dog
+Adoptable <|.. Cat
+Adoptable <|.. Rabbit
+Adoptable <|.. Bird
+Vaccinable <|.. Dog
+Vaccinable <|.. Cat
+Vaccinable <|.. Rabbit
+Shelter "1" o-- "0..*" Animal
+Animal "1" *-- "0..*" MedicalRecord
+Adopter "1" *-- "0..1" LifestyleProfile
+AdoptionApplication --> Adopter
+AdoptionApplication --> Animal
+AdoptionApplication --> Admin
+CareTask --> Animal
+CareTask --> Volunteer
+MedicalRecord --> Veterinarian
+Admin ..> CareTask
+Admin ..> AdoptionApplication
+@enduml

@@ -12,20 +12,26 @@ import java.sql.Statement;
  */
 public final class DatabaseManager {
     private static final String DEFAULT_URL =
-            "jdbc:mysql://localhost:3306/pawguard?useSSL=false&serverTimezone=Asia/Jakarta&characterEncoding=UTF-8";
+        "jdbc:mysql://127.0.0.1:3306/pawguard"
+        + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta&characterEncoding=UTF-8";
+    private static final String DEFAULT_USER = "pawguard_app";
+    private static final String DEFAULT_PASSWORD = "";
+
     private final String url;
     private final String username;
     private final String password;
 
     public DatabaseManager() {
         this(config("pawguard.db.url", "PAWGUARD_DB_URL", DEFAULT_URL),
-                config("pawguard.db.user", "PAWGUARD_DB_USER", "root"),
-                config("pawguard.db.password", "PAWGUARD_DB_PASSWORD", ""));
+             config("pawguard.db.user", "PAWGUARD_DB_USER", DEFAULT_USER),
+             config("pawguard.db.password", "PAWGUARD_DB_PASSWORD", DEFAULT_PASSWORD));
+
+        System.out.println("PawGuard DB URL: " + this.url);
     }
 
     public DatabaseManager(String url, String username, String password) {
         this.url = require(url, "URL");
-        this.username = username == null ? "" : username;
+        this.username = username == null ? "" : username.trim();
         this.password = password == null ? "" : password;
     }
 
@@ -58,6 +64,8 @@ public final class DatabaseManager {
      */
     public void initSchema() {
         String[] ddl = {
+            "CREATE TABLE IF NOT EXISTS shelter_settings (id INT PRIMARY KEY, capacity INT NOT NULL) ENGINE=InnoDB",
+            "INSERT IGNORE INTO shelter_settings(id,capacity) VALUES(1,100)",
             "CREATE TABLE IF NOT EXISTS users (" +
                 "id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, role VARCHAR(24) NOT NULL, " +
                 "full_name VARCHAR(120) NOT NULL, email VARCHAR(160) NOT NULL, phone VARCHAR(40), " +
@@ -98,6 +106,10 @@ public final class DatabaseManager {
         };
         try (Connection connection = getConnection(); Statement statement = connection.createStatement()) {
             for (String sql : ddl) statement.execute(sql);
+            // Migrasi lokal yang mempertahankan data tugas lama.
+            try (var columns = connection.getMetaData().getColumns(connection.getCatalog(), null, "care_tasks", "minutes_spent")) {
+                if (!columns.next()) statement.execute("ALTER TABLE care_tasks ADD COLUMN minutes_spent INT NOT NULL DEFAULT 0");
+            }
         } catch (SQLException e) {
             throw new IllegalStateException("Gagal menyiapkan skema MySQL PawGuard. Periksa MySQL aktif, database, dan kredensial.", e);
         }

@@ -20,10 +20,24 @@ public class AnimalRepository implements Repository<Animal> {
         String sql = "INSERT INTO animals(species,name,age_in_months,gender,weight_kg,arrival_date,status,photo_path,"
                 + "breed,dog_size,needs_daily_walk,indoor_only,litter_trained,cage_size_cm,neutered,can_fly,species_name)"
                 + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection c = db.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+            try (Statement lock = c.createStatement(); ResultSet capacity = lock.executeQuery("SELECT capacity FROM shelter_settings WHERE id=1 FOR UPDATE")) {
+                if (!capacity.next()) throw new IllegalStateException("Kapasitas shelter belum diatur.");
+                int maximum = capacity.getInt(1);
+                try (Statement count = c.createStatement(); ResultSet occupied = count.executeQuery("SELECT COUNT(*) FROM animals WHERE status<>'ADOPTED'")) {
+                    occupied.next();
+                    if (occupied.getInt(1) >= maximum) throw new com.pawguard.exception.ShelterFullException("Shelter penuh (" + maximum + ").");
+                }
+            }
+            try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             bind(ps, a);
             ps.executeUpdate();
             try (ResultSet k = ps.getGeneratedKeys()) { if (k.next()) a.setId(k.getInt(1)); }
+            }
+            c.commit();
+            } catch (SQLException | RuntimeException e) { c.rollback(); throw e; }
         } catch (SQLException e) { throw new IllegalStateException(e); }
     }
 

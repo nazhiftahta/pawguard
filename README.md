@@ -20,8 +20,14 @@ Tomcat 11 menyediakan Servlet 6.1. Connector/J 8.0.27 disertakan di `src/main/we
 - Password baru memakai PBKDF2-HMAC-SHA256 dengan salt acak. Login juga menerima hash SHA-256 lama dan menaikkannya ke format baru setelah login berhasil jika panjang password memenuhi aturan baru.
 - Sesi per pengguna memakai `HttpSession`, ID sesi dirotasi setelah login, sesi berakhir saat logout, seluruh POST memakai token CSRF, dan response diberi beberapa security header.
 
-## Batas fitur saat ini
+## Ruang operasional
 
-Alur katalog dan pengelolaan akun staf tersedia. Dashboard role sudah dirutekan dan dibatasi, tetapi modul rekam medis dokter, papan tugas relawan, profil gaya hidup adopter, pencocokan dan pengajuan adopsi masih perlu diimplementasikan. Jangan menganggap tautan/fitur domain tersebut sudah bekerja hanya karena role dan jalur aksesnya telah disiapkan.
+Setelah login, buka ruang kerja sesuai peran. Admin mengelola katalog, tugas, verifikasi adopsi, ringkasan status dan ekspor CSV. Dokter mencatat pemeriksaan dan jadwal imunisasi. Relawan mengambil tugas lalu mencatat durasi penyelesaian. Adopter mengisi profil, melihat rekomendasi dan mengajukan adopsi. Kapasitas awal shelter adalah 100 hewan aktif dan tersimpan pada tabel `shelter_settings`.
+
+Skema tambahan dibuat saat aplikasi membuka katalog. Pengguna MySQL memerlukan izin membuat dan mengubah tabel saat migrasi pertama. Gunakan cadangan sebelum memperbarui instalasi yang sudah berisi data.
+
+Pembagian enam PIC dan alur Git terdapat di [docs/PEMBAGIAN-TUGAS.md](docs/PEMBAGIAN-TUGAS.md). Diagram kelas awal untuk implementasi ini ada di [docs/arsitektur.puml](docs/arsitektur.puml). Lengkapi diagram, dokumentasi demo, dan hasil SonarQube dengan bukti pengerjaan kelompok sebelum penilaian.
+
+Tarif burung menggunakan Rp800 per kg sesuai spesifikasi awal di percakapan. Proposal menulis Rp8.000 per kg dan contoh Rp8.900 untuk 0,3 kg. Sepakati tarif akhir dengan dosen dan samakan kode, pengujian, serta laporan.
 
 MVC memisahkan model/service/repository, Servlet controller, dan JSP view. Operasi database memakai JDBC `PreparedStatement` serta try-with-resources. JSTL/EL menampilkan data tanpa query/kalkulasi domain di JSP.

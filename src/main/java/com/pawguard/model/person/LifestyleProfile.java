@@ -34,6 +34,7 @@ public class LifestyleProfile {
         this.houseAreaM2 = a;
     }
     public boolean hasYard() { return hasYard; }
+    public boolean isYard() { return hasYard; }
     public void setHasYard(boolean v) { this.hasYard = v; }
     public int getExperienceLevel() { return experienceLevel; }
     public void setExperienceLevel(int l) {
@@ -46,7 +47,9 @@ public class LifestyleProfile {
         this.freeHoursPerDay = h;
     }
     public boolean hasChildren() { return hasChildren; }
+    public boolean isChildren() { return hasChildren; }
     public void setHasChildren(boolean v) { this.hasChildren = v; }
     public boolean hasOtherPets() { return hasOtherPets; }
+    public boolean isOtherPets() { return hasOtherPets; }
     public void setHasOtherPets(boolean v) { this.hasOtherPets = v; }
 }

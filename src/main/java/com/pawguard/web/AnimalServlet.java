@@ -2,6 +2,7 @@ package com.pawguard.web;
 
 import com.pawguard.enums.DogSize;
 import com.pawguard.enums.Gender;
+import com.pawguard.enums.AnimalStatus;
 import com.pawguard.model.animal.*;
 import com.pawguard.model.person.AuthenticatedUser;
 import com.pawguard.enums.Role;
@@ -65,6 +66,19 @@ public final class AnimalServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/animals");
                 return;
             }
+            if ("update".equals(action)) {
+                Animal existing = new AnimalRepository(new DatabaseManager()).findById(parseId(request.getParameter("id")));
+                Animal updated = fromForm(request);
+                if (!existing.getSpecies().equals(updated.getSpecies())) throw new IllegalArgumentException("Spesies tidak dapat diubah.");
+                updated.setId(existing.getId());
+                updated.setArrivalDate(existing.getArrivalDate());
+                updated.setStatus(AnimalStatus.valueOf(required(request, "status")));
+                updated.setPhotoPath(existing.getPhotoPath());
+                new AnimalRepository(new DatabaseManager()).update(updated);
+                request.getSession().setAttribute("flashNotice", "Profil hewan berhasil diperbarui.");
+                response.sendRedirect(request.getContextPath() + "/animals");
+                return;
+            }
             if (!"add".equals(action)) throw new IllegalArgumentException("Aksi tidak dikenali.");
             Animal animal = fromForm(request);
             catalog.add(animal);
@@ -106,7 +120,22 @@ public final class AnimalServlet extends HttpServlet {
 
     private void render(HttpServletRequest request, HttpServletResponse response, String error)
             throws ServletException, IOException {
-        List<Animal> animals = catalog.listAnimals();
+        List<Animal> allAnimals = catalog.listAnimals();
+        List<Animal> animals = allAnimals;
+        boolean admin = SessionManager.getCurrentUser(request) != null && SessionManager.getCurrentUser(request).getRole() == Role.ADMIN;
+        if (!admin) animals = animals.stream().filter(Animal::isAvailableForAdoption).toList();
+        if (admin && request.getParameter("edit") != null) {
+            int id = parseId(request.getParameter("edit"));
+            allAnimals.stream().filter(a -> a.getId() == id).findFirst().ifPresent(a -> request.setAttribute("editing", a));
+        }
+        String status = request.getParameter("status"), age = request.getParameter("ageFilter");
+        if (admin && status != null && !status.isBlank()) animals = animals.stream().filter(a -> a.getStatus().name().equals(status)).toList();
+        if (age != null && !age.isBlank()) animals = animals.stream().filter(a -> switch(age) {
+            case "young" -> a.getAgeInMonths() < 12;
+            case "adult" -> a.getAgeInMonths() >= 12 && a.getAgeInMonths() < 84;
+            case "senior" -> a.getAgeInMonths() >= 84;
+            default -> true;
+        }).toList();
         String q = request.getParameter("q");
         String species = request.getParameter("species");
         if (q != null && !q.isBlank()) {
